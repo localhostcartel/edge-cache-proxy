@@ -1,0 +1,50 @@
+server:
+  listen_addr: ":8080"
+  read_timeout: 10s
+  write_timeout: 30s
+  idle_timeout: 120s
+  shutdown_timeout: 15s
+  max_header_bytes: 65536
+  tls:
+    enabled: false
+    cert_file: "certs/server.crt"
+    key_file: "certs/server.key"
+    min_version: "1.2"
+
+upstream:
+  default_target: "http://127.0.0.1:9001"
+  request_timeout: 15s
+  dial_timeout: 5s
+  tls_handshake_timeout: 5s
+  max_idle_conns: 256
+  max_idle_conns_per_host: 64
+  idle_conn_timeout: 90s
+  routes: []
+
+cache:
+  enabled: true
+  shards: 64
+  max_bytes: 134217728 # 128 MiB
+  default_ttl: 60s
+  max_object_bytes: 4194304 # 4 MiB
+
+security:
+  rate_limit_enabled: true
+  rate_per_second: 50
+  burst_size: 100
+  rate_limit_cleanup_interval: 1m
+  rate_limit_entry_ttl: 5m
+  trust_forwarded_for: false
+  waf_enabled: true
+  max_header_bytes: 16384 # 16 KiB
+  security_headers_enabled: true
+
+metrics:
+  enabled: true
+  path: "/metrics"
+
+admin:
+  enabled: false # Set EDGE_ADMIN_ENABLED=true and EDGE_ADMIN_TOKEN=<secret> to enable /admin/purge
+
+logging:
+  level: info

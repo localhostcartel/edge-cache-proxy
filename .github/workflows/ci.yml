@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Go Vet, Race Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with Race Detector
+        run: go test -race -count=1 -v ./...
+
+      - name: Build Binaries
+        run: go build ./...
+
+  docker:
+    name: Multi-Stage Container Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build edgeproxy image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: edgeproxy
+          push: false
+
+      - name: Build mockorigin image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: mockorigin
+          push: false

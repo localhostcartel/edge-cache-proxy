@@ -1,0 +1,58 @@
+services:
+  mockorigin:
+    build:
+      context: .
+      target: mockorigin
+    environment:
+      ORIGIN_ADDR: ":9001"
+      ORIGIN_DELAY: "75ms"
+    ports:
+      - "9001:9001"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    restart: unless-stopped
+
+  edgeproxy:
+    build:
+      context: .
+      target: edgeproxy
+    depends_on:
+      - mockorigin
+    environment:
+      EDGE_LISTEN_ADDR: ":8080"
+      EDGE_UPSTREAM_URL: "http://mockorigin:9001"
+      EDGE_CACHE_ENABLED: "true"
+      EDGE_CACHE_MAX_BYTES: "268435456"
+      EDGE_RATE_LIMIT_ENABLED: "true"
+      EDGE_RATE_PER_SECOND: "500"
+      EDGE_RATE_BURST: "1000"
+      EDGE_WAF_ENABLED: "true"
+      EDGE_METRICS_ENABLED: "true"
+      EDGE_ADMIN_ENABLED: "${EDGE_ADMIN_ENABLED:-false}"
+      EDGE_ADMIN_TOKEN: "${EDGE_ADMIN_TOKEN:-}"
+    ports:
+      - "8080:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.25"
+          memory: 1024M
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    depends_on:
+      - edgeproxy
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+    restart: unless-stopped

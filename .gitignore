@@ -1,0 +1,26 @@
+# Binaries and build artifacts
+/bin/
+/edgeproxy
+/mockorigin
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test and coverage outputs
+*.test
+*.out
+coverage.txt
+
+# Environment and local secrets
+.env
+.env.local
+/certs/
+*.pem
+*.key
+*.crt
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
