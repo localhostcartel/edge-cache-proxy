@@ -201,10 +201,12 @@ func EvaluateResponse(req *http.Request, statusCode int, hdr http.Header, defaul
 		return ResponsePolicy{}
 	}
 
-	// RFC 9111 §4.1: Vary: * indicates uncacheable variance.
+	// RFC 9111 §4.1: Vary: * indicates uncacheable variance; Vary on Cookie or
+	// Authorization prevents cross-user/tenant cache leakage in shared caches.
 	for _, vary := range hdr.Values("Vary") {
 		for _, field := range strings.Split(vary, ",") {
-			if strings.TrimSpace(field) == "*" {
+			switch strings.ToLower(strings.TrimSpace(field)) {
+			case "*", "cookie", "authorization":
 				return ResponsePolicy{}
 			}
 		}
@@ -221,8 +223,9 @@ func EvaluateResponse(req *http.Request, statusCode int, hdr http.Header, defaul
 		return ResponsePolicy{}
 	}
 
-	// Do not cache responses setting cookies unless explicitly marked public or s-maxage.
-	if len(hdr.Values("Set-Cookie")) > 0 && !cc.Public && !cc.HasSMaxAge {
+	// Never store responses containing Set-Cookie / Set-Cookie2 or auth challenges
+	// in a shared cache to prevent cross-client session leakage.
+	if len(hdr.Values("Set-Cookie")) > 0 || len(hdr.Values("Set-Cookie2")) > 0 || len(hdr.Values("Www-Authenticate")) > 0 {
 		return ResponsePolicy{}
 	}
 

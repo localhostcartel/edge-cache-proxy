@@ -73,6 +73,16 @@ func TestCacheControlParsingAndEvaluation(t *testing.T) {
 			t.Fatal("expected Vary: * response not to be storeable")
 		}
 
+		hdr = http.Header{"Cache-Control": []string{"public, max-age=60"}, "Vary": []string{"Cookie"}}
+		if pol := EvaluateResponse(req, http.StatusOK, hdr, 10*time.Second); pol.Storeable {
+			t.Fatal("expected Vary: Cookie response not to be storeable")
+		}
+
+		hdr = http.Header{"Cache-Control": []string{"public, max-age=60"}, "Set-Cookie": []string{"sid=secret; HttpOnly"}}
+		if pol := EvaluateResponse(req, http.StatusOK, hdr, 10*time.Second); pol.Storeable {
+			t.Fatal("expected Set-Cookie response not to be storeable even when marked public")
+		}
+
 		authReq := httptest.NewRequest(http.MethodGet, "http://edge.local/profile", nil)
 		authReq.Header.Set("Authorization", "Bearer tok")
 		hdr = http.Header{"Cache-Control": []string{"max-age=60"}}

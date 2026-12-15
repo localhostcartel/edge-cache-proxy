@@ -1,6 +1,7 @@
 package proxy
 
 import (
+	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
 	"io"
@@ -107,7 +108,10 @@ func (a *AdminHandler) authorize(authHeader string) bool {
 		return false
 	}
 	provided := strings.TrimSpace(token)
-	return subtle.ConstantTimeCompare([]byte(provided), []byte(a.token)) == 1
+	// Hash both tokens before constant-time comparison so token length is not leaked.
+	providedDigest := sha256.Sum256([]byte(provided))
+	expectedDigest := sha256.Sum256([]byte(a.token))
+	return subtle.ConstantTimeCompare(providedDigest[:], expectedDigest[:]) == 1
 }
 
 func compactNonEmpty(in []string) []string {

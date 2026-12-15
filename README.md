@@ -146,3 +146,11 @@ go build ./...
 ├── Dockerfile              # Multi-stage distroless build (edgeproxy + mockorigin)
 └── docker-compose.yml      # Proxy + mockorigin + Prometheus stack
 ```
+
+---
+
+## Security, Contributing & License
+
+- Security policy & hardened defaults: [SECURITY.md](SECURITY.md)
+- Contribution guidelines: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Licensed under the [MIT License](LICENSE)
